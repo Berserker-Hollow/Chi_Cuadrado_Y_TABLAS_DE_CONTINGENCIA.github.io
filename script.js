@@ -201,7 +201,7 @@ function renderResults(d) {
     <div class="hyp-row">
       <span class="hyp-tag h1">H₁</span>
       <span>
-        El/La<em>${colCat}</em> <strong>es dependiente</strong> del <em>${rowCat}</em>.
+        El/La <em>${colCat}</em> <strong>es dependiente</strong> del <em>${rowCat}</em>.
       </span>
     </div>
 
