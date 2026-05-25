@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0" />
+  <title>Chi² — Prueba de Hipótesis</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- ───── HEADER ───── -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span class="chi-symbol">χ²</span>
+        <div class="brand-text">
+          <h1>Prueba de Hipótesis</h1>
+          <p>Chi Cuadrado · Tablas de Contingencia</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ───── STEP 1: CONFIGURACIÓN ───── -->
+    <section class="card" id="step1">
+      <div class="card-header">
+        <span class="badge">1</span>
+        <h2>Configuración de la Tabla</h2>
+      </div>
+
+      <div class="form-group full">
+        <label for="tableTitle">Título del análisis <span class="optional">(opcional)</span></label>
+        <input type="text" id="tableTitle" placeholder="Ej: Preferencia de carrera universitaria por sexo" />
+      </div>
+
+      <div class="form-grid-2">
+
+        <div class="form-group">
+          <label for="rowCategoryName">Nombre de la variable de <strong>fila</strong></label>
+          <input type="text" id="rowCategoryName" placeholder="Ej: Sexo del alumno" />
+        </div>
+
+        <div class="form-group">
+          <label for="colCategoryName">Nombre de la variable de <strong>columna</strong></label>
+          <input type="text" id="colCategoryName" placeholder="Ej: Carrera universitaria" />
+          <span class="field-hint">
+            💡 Este nombre identifica <strong>qué característica representan tus columnas</strong>
+            y se usará para redactar automáticamente las hipótesis H₁ y H₀.
+            Por ejemplo: si tus columnas son <em>"Técnicas"</em> y <em>"Humanísticas"</em>,
+            el nombre de la variable sería <em>"Carrera universitaria"</em>.
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label for="numRows">Número de filas <span class="hint-sm">(sin contar totales)</span></label>
+          <input type="number" id="numRows" min="2" max="10" value="2" />
+        </div>
+
+        <div class="form-group">
+          <label for="numCols">Número de columnas <span class="hint-sm">(sin contar totales)</span></label>
+          <input type="number" id="numCols" min="2" max="10" value="2" />
+        </div>
+
+      </div>
+
+      <div class="form-group alpha-group">
+        <label for="alpha">Nivel de significancia (α)</label>
+        <select id="alpha">
+          <option value="0.10">α = 0.10  (10%)</option>
+          <option value="0.05" selected>α = 0.05  (5%)</option>
+          <option value="0.025">α = 0.025 (2.5%)</option>
+          <option value="0.01">α = 0.01  (1%)</option>
+        </select>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="buildTable()">Crear Tabla →</button>
+      </div>
+    </section>
+
+    <!-- ───── STEP 2: INGRESO DE DATOS ───── -->
+    <section class="card hidden" id="step2">
+      <div class="card-header">
+        <span class="badge">2</span>
+        <h2>Ingreso de Frecuencias Observadas</h2>
+      </div>
+      <p class="hint">Ingresa las etiquetas de filas y columnas, luego las frecuencias observadas (Fo). Los totales se actualizan en tiempo real.</p>
+
+      <div class="table-scroll" id="tableContainer"></div>
+      <p class="scroll-tip">← Desliza para ver toda la tabla →</p>
+
+      <div class="btn-row btn-row-spaced">
+        <button class="btn btn-ghost" onclick="goBack()">← Volver</button>
+        <button class="btn btn-primary" onclick="calculate()">Calcular χ² →</button>
+      </div>
+    </section>
+
+    <!-- ───── STEP 3: RESULTADOS ───── -->
+    <div id="step3" class="hidden">
+
+      <!-- Tablas de resultados -->
+      <section class="card">
+        <div class="card-header">
+          <span class="badge">3</span>
+          <h2>Resultados</h2>
+        </div>
+
+        <div class="analysis-title" id="titleDisplay"></div>
+        <div class="hypothesis-block" id="hypothesisBox"></div>
+
+        <div class="result-block">
+          <h3 class="block-title">Frecuencias Observadas (Fo)</h3>
+          <div class="table-scroll" id="foTable"></div>
+          <p class="scroll-tip">← Desliza para ver toda la tabla →</p>
+        </div>
+
+        <div class="result-block">
+          <h3 class="block-title">Frecuencias Esperadas (Fe)</h3>
+          <div class="formula-tag">Fe = (Total Fila × Total Columna) ÷ Total General</div>
+          <div class="table-scroll" id="feTable"></div>
+          <p class="scroll-tip">← Desliza para ver toda la tabla →</p>
+          <div id="feWarning"></div>
+        </div>
+
+        <div class="result-block">
+          <h3 class="block-title">Contribuciones al χ²</h3>
+          <div class="formula-tag">(Fo − Fe)² ÷ Fe</div>
+          <div class="table-scroll" id="contribTable"></div>
+          <p class="scroll-tip">← Desliza para ver toda la tabla →</p>
+        </div>
+      </section>
+
+      <!-- Resumen estadístico -->
+      <section class="card">
+        <h2 class="section-title">Resumen Estadístico</h2>
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="conclusion-box" id="conclusionBox"></div>
+      </section>
+
+      <!-- Gráfica -->
+      <section class="card">
+        <h2 class="section-title">Distribución Chi Cuadrado (χ²)</h2>
+        <div class="chart-area">
+          <canvas id="chiChart"></canvas>
+        </div>
+        <div class="chart-legend">
+          <div class="leg-item"><span class="leg-swatch green"></span>Área de Aceptación</div>
+          <div class="leg-item"><span class="leg-swatch red"></span>Área de Rechazo (α = <span id="alphaLegend"></span>)</div>
+          <div class="leg-item"><span class="leg-swatch blue-dash"></span>χ² Calculado</div>
+          <div class="leg-item"><span class="leg-swatch red-dash"></span>Valor Crítico</div>
+        </div>
+      </section>
+
+      <div class="btn-row btn-row-center">
+        <button class="btn btn-ghost" onclick="resetAll()">🔄 Nueva Prueba</button>
+      </div>
+
+    </div><!-- /step3 -->
+
+  </main>
+
+  <footer>
+    <p>Prueba Chi Cuadrado · Tablas de Contingencia · Distribución χ²</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
